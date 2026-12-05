@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="card form-card"><h2>{{ title }}</h2><form method="post" class="game-form">
+<label>App ID<input type="number" name="appid" value="{{ game.appid if game else '' }}" {% if game %}readonly{% endif %} required></label>
+<label>Name<input name="name" value="{{ game.name if game else '' }}" required></label>
+<label>Price<input type="number" step="0.01" min="0" name="price" value="{{ game.price if game else 0 }}"></label>
+<label>Positive Ratings<input type="number" min="0" name="positive_ratings" value="{{ game.positive_ratings if game else 0 }}"></label>
+<label>Negative Ratings<input type="number" min="0" name="negative_ratings" value="{{ game.negative_ratings if game else 0 }}"></label>
+<div class="form-actions"><button class="button primary" type="submit">Save</button><a class="button" href="{{ url_for('index') }}">Cancel</a></div>
+</form></div>
+{% endblock %}
