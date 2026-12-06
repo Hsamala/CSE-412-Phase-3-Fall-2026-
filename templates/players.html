@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Players | CSE 412 Phase 3</title>
+<meta property="og:title" content="Players | CSE 412 Phase 3">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>document.documentElement.className+=' sw-js';setTimeout(function(){if(!window.SW_READY)document.documentElement.className+=' sw-noanim'},2500)</script>
+</head>
+<body class="sw-body">
+<header class="sw-header x-header sw-h-left sw-sticky sw-h-border"><div class="sw-container sw-header-inner"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a><nav class="sw-nav" aria-label="Main"><ul><li><a class="" href="{{ url_for('home') }}">Home</a></li><li><a class="is-active" href="{{ url_for('players') }}" aria-current="page">Players</a></li><li><a class="" href="{{ url_for('clubs') }}">Clubs</a></li></ul></nav><div class="sw-header-actions"><button class="sw-burger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></header><main class="sw-main"><section class="sw-section x-sh1y018ygx sw-bg-surface sw-first"><div class="sw-container sw-w-normal"><div class="sw-row x-r03bo84ygx sw-gap-md sw-va-start"><div class="sw-col x-coayjciygx"><div class="sw-el sw-e-heading x-ewz6x8gygw" data-anim="fade-up"><h1 class="sw-h sw-h1">Players</h1></div></div></div><div class="sw-row x-rqmvhc02of sw-gap-md sw-va-start"><div class="sw-col x-cnqhx7p2of"><div class="sw-el sw-e-spacer x-e5sbiah2of"><div class="sw-spacer"></div></div><div class="sw-el sw-e-heading x-etc300hbb4"><h2 class="sw-h sw-h2">Search the 2024/25 Premier League player database</h2></div></div></div><div class="sw-row x-rzevtgm6lb sw-gap-md sw-va-start"><div class="sw-col x-cb9q8ch6lb"><div class="sw-el sw-e-html x-eifscxv6lb"><form action="/players" method="GET" class="player-search">
+    <input
+        type="text"
+        name="search"
+        class="search-input"
+        placeholder="Search for a player..."
+    >
+
+    <button type="submit" class="search-button">
+        Search
+    </button>
+</form>
+
+</div></div></div><div class="sw-row x-rnu7kws309 sw-gap-md sw-va-start"><div class="sw-col x-cyzrmos309"><div class="sw-el sw-e-spacer x-eikasfp309"><div class="sw-spacer"></div></div></div></div><div class="sw-row x-rrhdb6451h sw-gap-md sw-va-start"><div class="sw-col x-cs8aa6051h"><div class="sw-el sw-e-html x-ezco43i51h"><div class="player-results">
+
+    {% if players is defined and players %}
+    <h2>Player Results</h2>
+
+    <div class="table-container">
+        <table class="player-table">
+            <thead>
+                <tr>
+                    <!-- Player Information -->
+                    <th>Player</th>
+                    <th>Club</th>
+                    <th>Nationality</th>
+                    <th>Position</th>
+
+                    <!-- General Stats -->
+                    <th>Appearances</th>
+                    <th>Minutes</th>
+                    <th>Goals</th>
+                    <th>Assists</th>
+
+                    <!-- Shooting -->
+                    <th>Shots</th>
+                    <th>Shots on Target</th>
+                    <th>Conversion %</th>
+                    <th>Big Chances Missed</th>
+                    <th>Hit Woodwork</th>
+                    <th>Offsides</th>
+
+                    <!-- Passing -->
+                    <th>Touches</th>
+                    <th>Passes</th>
+                    <th>Successful Passes</th>
+                    <th>Pass %</th>
+                    <th>Crosses</th>
+                    <th>Successful Crosses</th>
+                    <th>Cross %</th>
+                    <th>Final Third Passes</th>
+                    <th>Successful Final Third Passes</th>
+                    <th>Final Third Pass %</th>
+                    <th>Through Balls</th>
+
+                    <!-- Carrying -->
+                    <th>Carries</th>
+                    <th>Progressive Carries</th>
+                    <th>Carries → Goal</th>
+                    <th>Carries → Assist</th>
+                    <th>Carries → Shot</th>
+                    <th>Carries → Chance</th>
+
+                    <!-- Defensive / Possession -->
+                    <th>Possession Won</th>
+                    <th>Dispossessed</th>
+                    <th>Clean Sheets</th>
+                    <th>Clearances</th>
+                    <th>Interceptions</th>
+                    <th>Blocks</th>
+                    <th>Tackles</th>
+
+                    <!-- Duels -->
+                    <th>Ground Duels</th>
+                    <th>Ground Duels Won</th>
+                    <th>Ground Duels %</th>
+                    <th>Aerial Duels</th>
+                    <th>Aerial Duels Won</th>
+                    <th>Aerial Duels %</th>
+
+                    <!-- Discipline / Other -->
+                    <th>Goals Conceded</th>
+                    <th>xGOT Conceded</th>
+                    <th>Own Goals</th>
+                    <th>Fouls</th>
+                    <th>Yellow Cards</th>
+                    <th>Red Cards</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for player in players %}
+                <tr>
+                    <td>{{ player.player_name }}</td>
+                    <td>{{ player.club_name }}</td>
+                    <td>{{ player.country_name }}</td>
+                    <td>{{ player.position }}</td>
+
+                    <td>{{ player.appearances }}</td>
+                    <td>{{ player.minutes }}</td>
+                    <td>{{ player.goals }}</td>
+                    <td>{{ player.assists }}</td>
+
+                    <td>{{ player.shots }}</td>
+                    <td>{{ player.shots_on_target }}</td>
+                    <td>{{ player.conversion_pct }}</td>
+                    <td>{{ player.big_chances_missed }}</td>
+                    <td>{{ player.hit_woodwork }}</td>
+                    <td>{{ player.offsides }}</td>
+
+                    <td>{{ player.touches }}</td>
+                    <td>{{ player.passes }}</td>
+                    <td>{{ player.successful_passes }}</td>
+                    <td>{{ player.passes_pct }}</td>
+                    <td>{{ player.crosses }}</td>
+                    <td>{{ player.successful_crosses }}</td>
+                    <td>{{ player.crosses_pct }}</td>
+                    <td>{{ player.fthird_passes }}</td>
+                    <td>{{ player.successful_fthird_passes }}</td>
+                    <td>{{ player.fthird_passes_pct }}</td>
+                    <td>{{ player.through_balls }}</td>
+
+                    <td>{{ player.carries }}</td>
+                    <td>{{ player.progressive_carries }}</td>
+                    <td>{{ player.carries_ended_goal }}</td>
+                    <td>{{ player.carries_ended_assist }}</td>
+                    <td>{{ player.carries_ended_shot }}</td>
+                    <td>{{ player.carries_ended_chance }}</td>
+
+                    <td>{{ player.possession_won }}</td>
+                    <td>{{ player.dispossessed }}</td>
+                    <td>{{ player.clean_sheets }}</td>
+                    <td>{{ player.clearances }}</td>
+                    <td>{{ player.interceptions }}</td>
+                    <td>{{ player.blocks }}</td>
+                    <td>{{ player.tackles }}</td>
+
+                    <td>{{ player.ground_duels }}</td>
+                    <td>{{ player.gduels_won }}</td>
+                    <td>{{ player.gduels_pct }}</td>
+                    <td>{{ player.aerial_duels }}</td>
+                    <td>{{ player.aduels_won }}</td>
+                    <td>{{ player.aduels_pct }}</td>
+
+                    <td>{{ player.goals_conceded }}</td>
+                    <td>{{ player.xgot_conceded }}</td>
+                    <td>{{ player.own_goals }}</td>
+                    <td>{{ player.fouls }}</td>
+                    <td>{{ player.yellow_cards }}</td>
+                    <td>{{ player.red_cards }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% endif %}
+
+</div></div></div></div></div></section></main><footer class="sw-footer x-footer sw-f-dark sw-on-dark"><div class="sw-container"><div class="sw-footer-top"><div class="sw-footer-brand"><div class="sw-footer-logo"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a></div><p class="sw-footer-about">This is the final project for CSE 412 (Database Management) </p></div><div class="sw-footer-col"><h4>Pages</h4><ul><li><a class="" href="{{ url_for('home') }}">Home</a></li><li><a class="" href="{{ url_for('players') }}">Players</a></li><li><a class="" href="{{ url_for('clubs') }}">Clubs</a></li></ul></div><div class="sw-footer-col"><h4>Explore</h4><ul></ul></div><div class="sw-footer-col"><h4>Github R</h4><ul><li><a class="" href="mailto:hello@example.com">hello@example.com</a></li></ul></div></div><div class="sw-footer-bottom"><p class="sw-copy">© 2026 CSE 412 Phase 3. All rights reserved.</p></div></div></footer>
+
+</body>
+</html>
