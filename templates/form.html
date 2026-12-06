@@ -1,12 +1,47 @@
 {% extends "base.html" %}
 {% block title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="card form-card"><h2>{{ title }}</h2><form method="post" class="game-form">
-<label>App ID<input type="number" name="appid" value="{{ game.appid if game else '' }}" {% if game %}readonly{% endif %} required></label>
-<label>Name<input name="name" value="{{ game.name if game else '' }}" required></label>
-<label>Price<input type="number" step="0.01" min="0" name="price" value="{{ game.price if game else 0 }}"></label>
-<label>Positive Ratings<input type="number" min="0" name="positive_ratings" value="{{ game.positive_ratings if game else 0 }}"></label>
-<label>Negative Ratings<input type="number" min="0" name="negative_ratings" value="{{ game.negative_ratings if game else 0 }}"></label>
-<div class="form-actions"><button class="button primary" type="submit">Save</button><a class="button" href="{{ url_for('index') }}">Cancel</a></div>
-</form></div>
+<div class="card form-card"><h2>{{ title }}</h2>
+<form method="post" class="game-form">
+  <label>Name<input name="player_name" value="{{ player.player_name if player else '' }}" required></label>
+  <label>Position
+    <select name="position">
+      {% for pos in ['GKP', 'DEF', 'MID', 'FWD'] %}
+        <option value="{{ pos }}" {% if player and player.position == pos %}selected{% endif %}>{{ pos }}</option>
+      {% endfor %}
+      {% if player and player.position and player.position not in ['GKP', 'DEF', 'MID', 'FWD'] %}
+        <option value="{{ player.position }}" selected>{{ player.position }}</option>
+      {% endif %}
+    </select>
+  </label>
+  <label>Club
+    <select name="club_id" required>
+      {% for c in clubs %}
+        <option value="{{ c.club_id }}" {% if player and player.club_id == c.club_id %}selected{% endif %}>{{ c.club_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Nationality
+    <select name="nationality_id" required>
+      {% for n in nationalities %}
+        <option value="{{ n.nationality_id }}" {% if player and player.nationality_id == n.nationality_id %}selected{% endif %}>{{ n.country_name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Appearances<input type="number" min="0" name="appearances" value="{{ player.appearances or 0 if player else 0 }}"></label>
+  <label>Minutes<input type="number" min="0" name="minutes" value="{{ player.minutes or 0 if player else 0 }}"></label>
+  <label>Goals<input type="number" min="0" name="goals" value="{{ player.goals or 0 if player else 0 }}"></label>
+  <label>Assists<input type="number" min="0" name="assists" value="{{ player.assists or 0 if player else 0 }}"></label>
+  <div class="form-actions">
+    <button class="button primary" type="submit">Save</button>
+    <a class="button" href="{{ url_for('players') }}">Cancel</a>
+  </div>
+</form>
+{% if player %}
+<form method="post" action="{{ url_for('delete_player', player_id=player.player_id) }}"
+      onsubmit="return confirm('Delete {{ player.player_name }}?');">
+  <button class="button" type="submit">Delete player</button>
+</form>
+{% endif %}
+</div>
 {% endblock %}

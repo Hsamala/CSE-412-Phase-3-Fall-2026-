@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Steam Database Manager{% endblock %}</title>
+  <title>{% block title %}Premier League Database{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<header><div class="container"><h1>Steam Database Manager</h1><p>Local Flask + PostgreSQL CRUD demo</p></div></header>
+<header><div class="container"><h1>Premier League Database</h1><p><a href="{{ url_for('home') }}">Home</a> · <a href="{{ url_for('players') }}">Players</a> · <a href="{{ url_for('clubs') }}">Clubs</a></p></div></header>
 <main class="container">
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}

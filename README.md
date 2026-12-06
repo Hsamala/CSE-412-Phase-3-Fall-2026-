@@ -1,88 +1,79 @@
-# Steam Database Manager
+# Premier League Database (CSE 412 Phase 3)
 
-A small local Flask + PostgreSQL web application for demonstrating database CRUD operations: **query/search, insert, update, and delete**.
+A local Flask + PostgreSQL web app for browsing 2024/25 Premier League player stats (from the Kaggle "English Premier League Player Stats 24/25" dataset), with insert, update and delete for players.
 
-## Features
-- Search/query games by name
-- Insert a new game
-- Update an existing game
-- Delete a game
-- Simple local web interface
-- PostgreSQL connection configured through `.env`
+## Pages and routes
+| URL | What it does |
+|---|---|
+| `/` | Top 5 players and top 5 clubs by goals |
+| `/players?search=` | Search players by name (case-insensitive, partial match) with all their stats |
+| `/clubs?search=` | Clubs with player count, total goals and assists |
+| `/clubs/<club_id>` | One club's roster |
+| `/players/add` | Add a player and basic stats (**Insert**) |
+| `/players/<player_id>/edit` | Edit a player and basic stats (**Update**); the page also has a **Delete** button |
 
 ## Project structure
 ```
-flask_database_app/
-├── app.py
-├── schema.sql
-├── requirements.txt
-├── .env.example
-├── .gitignore
-├── static/
-│   └── style.css
-└── templates/
-    ├── base.html
-    ├── index.html
-    └── form.html
+app.py            # Flask app: DB connection, routes, SQL
+football_db.sql   # Full database export: tables + data (load this once)
+requirements.txt
+.env.example      # Copy to .env and fill in your own DB login
+static/style.css
+templates/
+├── index.html    # home
+├── players.html  # player search
+├── clubs.html    # club search
+├── base.html     # layout for the add/edit form
+└── form.html     # add/edit player form
 ```
+
+## Database
+Tables (from our Phase 2 ER design):
+- `club(club_id, club_name)`
+- `nationality(nationality_id, country_name)`
+- `player(player_id, player_name, position, club_id → club, nationality_id → nationality)`
+- `player_stats(player_id → player, appearances, minutes, goals, assists, …)` – one row per player
+- `goalkeeper_stats(player_id → player, saves, punches, high_claims, …)` – goalkeepers only
+
+Percentages shown on the players page (pass %, conversion %, duel %) are calculated in SQL from the stored counts.
 
 ## Run locally
 
-### 1. Create and activate a virtual environment
-macOS/Linux:
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
+### 1. Load the database (once)
+In pgAdmin: right-click **Databases → Create → Database**, name it `football_db`. Then right-click `football_db` → **Query Tool**, open `football_db.sql` (folder icon), and run it (▶).
+
+Or from a terminal:
+```powershell
+createdb -U postgres football_db
+psql -U postgres -d football_db -f football_db.sql
 ```
 
-Windows PowerShell:
+### 2. Create a virtual environment and install libraries
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
-
-### 2. Install libraries
-```bash
 pip install -r requirements.txt
 ```
 
-### 3. Create the PostgreSQL database
-```sql
-CREATE DATABASE steam_db;
+### 3. Configure your database login
+```powershell
+Copy-Item .env.example .env
 ```
-Then run `schema.sql` in that database using pgAdmin or:
-```bash
-psql -d steam_db -f schema.sql
-```
+Edit `.env`: set `DB_NAME=football_db` and your own `DB_PASSWORD`. `.env` is git-ignored, so your password is never pushed.
 
-If your Phase 2 database already contains `steam_games`, do **not** recreate it. Instead, make sure the column names used in `app.py` match your existing schema.
-
-### 4. Configure environment variables
-Copy the example file:
-```bash
-cp .env.example .env
-```
-Edit `.env` with your PostgreSQL username/password/database name.
-
-### 5. Start Flask
-```bash
+### 4. Start Flask
+```powershell
 python app.py
 ```
-Open `http://127.0.0.1:5000` in your browser.
+Open http://127.0.0.1:5000
 
 ## Demo flow
-1. Show the table loading from PostgreSQL (**Query**).
-2. Search for a game (**Query**).
-3. Add a test game (**Insert**).
-4. Edit its name, price, or ratings (**Update**).
-5. Delete the test game (**Delete**).
+1. Home page: top players and clubs (**Query**, including an aggregate).
+2. Search a player, e.g. "salah" (**Query** with joins).
+3. Add "Test Player" at `/players/add` (**Insert**).
+4. Edit their goals (**Update**).
+5. Delete them from the edit page (**Delete**).
 
-## Adapting this to your Phase 2 schema
-The app currently expects:
-- `steam_games.appid`
-- `steam_games.name`
-- `steam_games.price`
-- `steam_games.positive_ratings`
-- `steam_games.negative_ratings`
-
-If your actual table/column names differ, update the SQL statements in `app.py`. Keep parameter placeholders (`%s`) instead of concatenating user input into SQL.
+## Notes
+- All SQL uses `%s` parameters, never string concatenation, to prevent SQL injection.
+- The source dataset's `shots_on_target` values look unreliable (e.g. Salah: 130 shots, 22 on target).
