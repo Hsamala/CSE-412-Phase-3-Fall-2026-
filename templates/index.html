@@ -1,16 +1,68 @@
-{% extends "base.html" %}
-{% block content %}
-<section class="toolbar">
-  <form method="get" class="search"><input name="search" value="{{ search }}" placeholder="Search game name..."><button>Search</button>{% if search %}<a href="{{ url_for('index') }}">Clear</a>{% endif %}</form>
-  <a class="button primary" href="{{ url_for('add_game') }}">+ Add Game</a>
-</section>
-<div class="card">
-<table>
-<thead><tr><th>App ID</th><th>Name</th><th>Price</th><th>Positive</th><th>Negative</th><th>Actions</th></tr></thead>
-<tbody>
-{% for game in games %}
-<tr><td>{{ game.appid }}</td><td>{{ game.name }}</td><td>${{ '%.2f'|format(game.price|float) }}</td><td>{{ game.positive_ratings }}</td><td>{{ game.negative_ratings }}</td><td class="actions"><a href="{{ url_for('edit_game', appid=game.appid) }}">Edit</a><form method="post" action="{{ url_for('delete_game', appid=game.appid) }}" onsubmit="return confirm('Delete this game?')"><button class="link danger">Delete</button></form></td></tr>
-{% else %}<tr><td colspan="6" class="empty">No games found.</td></tr>{% endfor %}
-</tbody></table>
-</div>
-{% endblock %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSE 412 Phase 3</title>
+<meta property="og:title" content="CSE 412 Phase 3">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c2410c">
+<link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600;700;800&amp;display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<script>document.documentElement.className+=' sw-js';setTimeout(function(){if(!window.SW_READY)document.documentElement.className+=' sw-noanim'},2500)</script>
+</head>
+<body class="sw-body">
+<header class="sw-header x-header sw-h-left sw-sticky sw-h-border"><div class="sw-container sw-header-inner"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a><nav class="sw-nav" aria-label="Main"><ul><li><a class="is-active" href="{{ url_for('home') }}" aria-current="page">Home</a></li><li><a class="" href="{{ url_for('players') }}">Players</a></li><li><a class="" href="{{ url_for('clubs') }}">Clubs</a></li></ul></nav><div class="sw-header-actions"><button class="sw-burger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></header><main class="sw-main"><section class="sw-section x-sdv2gtl89p sw-bg-none sw-first"><div class="sw-container sw-w-normal"><div class="sw-row x-rwbvuietbl sw-gap-md sw-va-start"><div class="sw-col x-c7n2va2tbl"><div class="sw-el sw-e-heading x-ezg1w4ntbl"><h1 class="sw-h sw-h1">PREMIER LEAGUE DATABASE: 2024/25 Season</h1></div><div class="sw-el sw-e-spacer x-el6yege8bu"><div class="sw-spacer"></div></div><div class="sw-el sw-e-heading x-eqhdgska3p"><h2 class="sw-h sw-h2">Top 5 Players:</h2></div></div></div><div class="sw-row x-r5a2qkjkpo sw-gap-md sw-va-start"><div class="sw-col x-cowjb78kpo"><div class="sw-el sw-e-html x-ekjw4jokpo">    <table class="stats-table">
+        <thead>
+            <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Club</th>
+                <th>Goals</th>
+                <th>Assists</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for player in top_players %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ player.player_name }}</td>
+                <td>{{ player.club_name }}</td>
+                <td>{{ player.goals }}</td>
+                <td>{{ player.assists }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+<div class="sw-row sw-gap-md sw-va-start"> <div class="sw-col" style="--span:12; --span-t:12; --span-m:12;"><div class="sw-el sw-e-spacer"><div class="sw-spacer"></div></div><div class="sw-el sw-e-heading x-epmxp5k8w3"><h2 class="sw-h sw-h2">Top 5 Clubs:</h2></div></div></div><div class="sw-el sw-e-spacer"><div class="sw-spacer"></div></div>        
+<div class="sw-el sw-e-html">
+            <table class="stats-table">
+
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Club</th>
+                        <th>Total Goals</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for club in top_clubs %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ club.club_name }}</td>
+                        <td>{{ club.total_club_goals }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+</div></div></div></div></section></main><footer class="sw-footer x-footer sw-f-dark sw-on-dark"><div class="sw-container"><div class="sw-footer-top"><div class="sw-footer-brand"><div class="sw-footer-logo"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a></div><p class="sw-footer-about">This is the final project for CSE 412 (Database Management) </p></div><div class="sw-footer-col"><h4>Pages</h4><ul><li><a class="" href="{{ url_for('home') }}">Home</a></li><li><a class="" href="{{ url_for('players') }}">Players</a></li><li><a class="" href="{{ url_for('clubs') }}">Clubs</a></li></ul></div><div class="sw-footer-col"><h4>Explore</h4><ul></ul></div><div class="sw-footer-col"><h4>Github R</h4><ul><li><a class="" href="mailto:hello@example.com">hello@example.com</a></li></ul></div></div><div class="sw-footer-bottom"><p class="sw-copy">© 2026 CSE 412 Phase 3. All rights reserved.</p></div></div></footer>
+
+</body>
+</html>
