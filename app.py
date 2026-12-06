@@ -104,17 +104,35 @@ def home():
 @app.route("/players")
 def players():
     search = request.args.get("search", "").strip()
-    results = []
-    if search:
-        try:
+    gk_search = request.args.get("goalkeeper_search", "").strip()
+    results, goalkeepers = [], []
+    try:
+        if search:
             results = query(
                 PLAYER_DETAIL_SQL
                 + " WHERE p.player_name ILIKE %s ORDER BY p.player_name LIMIT 100",
                 (f"%{search}%",),
             )
-        except psycopg2.Error as exc:
-            flash(f"Database error: {exc}", "error")
-    return render_template("players.html", players=results, search=search)
+        if gk_search:
+            # Only players who have a goalkeeper_stats row.
+            goalkeepers = query(
+                """SELECT p.player_id, p.player_name, c.club_name, n.country_name, gk.*,
+                          ROUND(100.0 * gk.saves / NULLIF(gk.saves + ps.goals_conceded, 0)) || '%%'
+                              AS saves_pct
+                   FROM goalkeeper_stats gk
+                   JOIN player p             ON gk.player_id = p.player_id
+                   LEFT JOIN player_stats ps ON p.player_id = ps.player_id
+                   LEFT JOIN club c          ON p.club_id = c.club_id
+                   LEFT JOIN nationality n   ON p.nationality_id = n.nationality_id
+                   WHERE p.player_name ILIKE %s
+                   ORDER BY p.player_name
+                   LIMIT 100""",
+                (f"%{gk_search}%",),
+            )
+    except psycopg2.Error as exc:
+        flash(f"Database error: {exc}", "error")
+    return render_template("players.html", players=results, goalkeepers=goalkeepers,
+                           search=search, goalkeeper_search=gk_search)
 
 
 @app.route("/clubs")
@@ -124,9 +142,18 @@ def clubs():
     try:
         results = query(
             """SELECT c.club_id, c.club_name,
-                      COUNT(p.player_id)          AS player_count,
-                      COALESCE(SUM(ps.goals), 0)   AS total_goals,
-                      COALESCE(SUM(ps.assists), 0) AS total_assists
+                      COUNT(p.player_id)                      AS player_count,
+                      COALESCE(SUM(ps.appearances), 0)        AS total_appearances,
+                      COALESCE(SUM(ps.minutes), 0)            AS total_minutes,
+                      COALESCE(SUM(ps.goals), 0)              AS total_goals,
+                      COALESCE(SUM(ps.assists), 0)            AS total_assists,
+                      COALESCE(SUM(ps.shots), 0)              AS total_shots,
+                      COALESCE(SUM(ps.shots_on_target), 0)    AS total_shots_on_target,
+                      COALESCE(SUM(ps.passes), 0)             AS total_passes,
+                      COALESCE(SUM(ps.successful_passes), 0)  AS total_successful_passes,
+                      COALESCE(SUM(ps.clean_sheets), 0)       AS total_clean_sheets,
+                      COALESCE(SUM(ps.yellow_cards), 0)       AS total_yellow_cards,
+                      COALESCE(SUM(ps.red_cards), 0)          AS total_red_cards
                FROM club c
                LEFT JOIN player p        ON c.club_id = p.club_id
                LEFT JOIN player_stats ps ON p.player_id = ps.player_id
