@@ -15,7 +15,64 @@
 <script>document.documentElement.className+=' sw-js';setTimeout(function(){if(!window.SW_READY)document.documentElement.className+=' sw-noanim'},2500)</script>
 </head>
 <body class="sw-body">
-<header class="sw-header x-header sw-h-left sw-sticky sw-h-border"><div class="sw-container sw-header-inner"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a><nav class="sw-nav" aria-label="Main"><ul><li><a class="" href="{{ url_for('home') }}">Home</a></li><li><a class="" href="{{ url_for('players') }}">Players</a></li><li><a class="is-active" href="{{ url_for('clubs') }}" aria-current="page">Clubs</a></li></ul></nav><div class="sw-header-actions"><button class="sw-burger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></header><main class="sw-main"><section class="sw-section x-sswllew103 sw-bg-surface sw-first"><div class="sw-container sw-w-normal"><div class="sw-row x-rouln8m103 sw-gap-md sw-va-start"><div class="sw-col x-cmihmn0103"><div class="sw-el sw-e-heading x-ec4io4j103" data-anim="fade-up"><h1 class="sw-h sw-h1">Clubs</h1></div></div></div></div></section></main><footer class="sw-footer x-footer sw-f-dark sw-on-dark"><div class="sw-container"><div class="sw-footer-top"><div class="sw-footer-brand"><div class="sw-footer-logo"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a></div><p class="sw-footer-about">This is the final project for CSE 412 (Database Management) </p></div><div class="sw-footer-col"><h4>Pages</h4><ul><li><a class="" href="{{ url_for('home') }}">Home</a></li><li><a class="" href="{{ url_for('players') }}">Players</a></li><li><a class="" href="{{ url_for('clubs') }}">Clubs</a></li></ul></div><div class="sw-footer-col"><h4>Explore</h4><ul></ul></div><div class="sw-footer-col"><h4>Github R</h4><ul><li><a class="" href="mailto:hello@example.com">hello@example.com</a></li></ul></div></div><div class="sw-footer-bottom"><p class="sw-copy">© 2026 CSE 412 Phase 3. All rights reserved.</p></div></div></footer>
+<header class="sw-header x-header sw-h-left sw-sticky sw-h-border"><div class="sw-container sw-header-inner"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a><nav class="sw-nav" aria-label="Main"><ul><li><a class="" href="{{ url_for('home') }}">Home</a></li><li><a class="" href="{{ url_for('players') }}">Players</a></li><li><a class="is-active" href="{{ url_for('clubs') }}" aria-current="page">Clubs</a></li></ul></nav><div class="sw-header-actions"><button class="sw-burger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button></div></div></header><main class="sw-main"><section class="sw-section x-sswllew103 sw-bg-surface sw-first"><div class="sw-container sw-w-normal"><div class="sw-row x-rouln8m103 sw-gap-md sw-va-start"><div class="sw-col x-cmihmn0103"><div class="sw-el sw-e-heading x-ec4io4j103"><h1 class="sw-h sw-h1">Clubs</h1></div></div></div>
+
+<div class="sw-row x-rqmvhc02of sw-gap-md sw-va-start"><div class="sw-col x-cnqhx7p2of"><div class="sw-el sw-e-spacer x-e5sbiah2of"><div class="sw-spacer"></div></div><div class="sw-el sw-e-heading x-etc300hbb4"><h2 class="sw-h sw-h2">Search the 2024/25 Premier League club database</h2></div></div></div>
+
+<div class="sw-row x-rzevtgm6lb sw-gap-md sw-va-start"><div class="sw-col x-cb9q8ch6lb"><div class="sw-el sw-e-html x-eifscxv6lb">
+<form action="/clubs" method="GET" class="player-search">
+    <input type="text" name="search" class="search-input" placeholder="Search for a club..." value="{{ request.args.get('search', '') }}">
+    <button type="submit" class="search-button">Search</button>
+</form>
+</div></div></div>
+
+<div class="sw-row x-rnu7kws309 sw-gap-md sw-va-start"><div class="sw-col x-cyzrmos309"><div class="sw-el sw-e-spacer x-eikasfp309"><div class="sw-spacer"></div></div></div></div>
+
+<div class="sw-row x-rrhdb6451h sw-gap-md sw-va-start"><div class="sw-col x-cs8aa6051h"><div class="sw-el sw-e-html x-ezco43i51h"><div class="player-results">
+{% if clubs is defined and clubs %}
+<h2>Club Results</h2>
+<div class="table-container">
+<table class="player-table">
+<thead><tr>
+    <th>Club</th>
+    <th>Players</th>
+    <th>Total Appearances</th>
+    <th>Total Minutes</th>
+    <th>Total Goals</th>
+    <th>Total Assists</th>
+    <th>Total Shots</th>
+    <th>Shots on Target</th>
+    <th>Total Passes</th>
+    <th>Successful Passes</th>
+    <th>Clean Sheets</th>
+    <th>Yellow Cards</th>
+    <th>Red Cards</th>
+</tr></thead>
+<tbody>
+{% for club in clubs %}
+<tr>
+    <td>{{ club.club_name }}</td>
+    <td>{{ club.player_count }}</td>
+    <td>{{ club.total_appearances }}</td>
+    <td>{{ club.total_minutes }}</td>
+    <td>{{ club.total_goals }}</td>
+    <td>{{ club.total_assists }}</td>
+    <td>{{ club.total_shots }}</td>
+    <td>{{ club.total_shots_on_target }}</td>
+    <td>{{ club.total_passes }}</td>
+    <td>{{ club.total_successful_passes }}</td>
+    <td>{{ club.total_clean_sheets }}</td>
+    <td>{{ club.total_yellow_cards }}</td>
+    <td>{{ club.total_red_cards }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% elif request.args.get('search') %}
+<p>No clubs found for "{{ request.args.get('search') }}".</p>
+{% endif %}
+</div></div></div></div></section></main><footer class="sw-footer x-footer sw-f-dark sw-on-dark"><div class="sw-container"><div class="sw-footer-top"><div class="sw-footer-brand"><div class="sw-footer-logo"><a class="sw-logo" href="{{ url_for('home') }}" aria-label="Home"><span class="sw-logo-text">CSE 412 Phase 3</span></a></div><p class="sw-footer-about">This is the final project for CSE 412 (Database Management) </p></div><div class="sw-footer-col"><h4>Pages</h4><ul><li><a class="" href="{{ url_for('home') }}">Home</a></li><li><a class="" href="{{ url_for('players') }}">Players</a></li><li><a class="" href="{{ url_for('clubs') }}">Clubs</a></li></ul></div><div class="sw-footer-col"><ul></ul></div><div class="sw-footer-col"><h4>Github Repo</h4><ul><li><a class="" href="https://github.com/Hsamala/CSE-412-Phase-3-Fall-2026-" target="_blank">View GitHub Repository</a></li></ul></div></div><div class="sw-footer-bottom"><p class="sw-copy">© 2026 CSE 412 Phase 3. All rights reserved.</p></div></div></footer>
 
 </body>
 </html>
